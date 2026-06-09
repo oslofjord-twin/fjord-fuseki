@@ -1,0 +1,727 @@
+@prefix : <http://www.smolang.org/rv#> .
+@prefix qs: <http://www.smolang.org/qs#> .
+@prefix rv: <http://www.smolang.org/rv#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix saref: <https://saref.etsi.org/core/> .
+@prefix oslodt: <http://www.smolang.org/oslodt#> .
+@base <http://www.smolang.org/rv#> .
+
+<http://www.smolang.org/rv/> rdf:type owl:Ontology ;
+                              owl:versionIRI <http://www.smolang.org/rv/0.1> ;
+                              owl:imports <http://www.opengis.net/ont/geosparql/1.1> ,
+                                          <http://www.w3.org/ns/dcat3> ,
+                                          <https://saref.etsi.org/core/v4.1.1/> ;
+                              <http://purl.org/dc/terms/creator> "Eduard Kamburjan" ,
+                                                                 "Åsmund Aqissiaq Arild Kløvstad" ;
+                              <http://purl.org/dc/terms/description> "An ontology to generate runtime monitors for IoT devices and data stores, based on constraints on SAREF Properties" ;
+                              <http://purl.org/dc/terms/title> "Runtime Constraint Generation Ontology" ;
+                              <http://purl.org/vocab/vann/preferredNamespacePrefix> "rv" ;
+                              rdfs:comment "Under Development" ;
+                              owl:versionInfo 0.1 .
+
+#################################################################
+#    Datatypes
+#################################################################
+
+###  http://www.opengis.net/ont/geosparql#wktLiteral
+geo:wktLiteral rdf:type rdfs:Datatype .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.opengis.net/ont/geosparql#asWKT
+geo:asWKT rdf:type owl:ObjectProperty .
+
+
+###  http://www.opengis.net/ont/geosparql#hasGeometry
+geo:hasGeometry rdf:type owl:ObjectProperty .
+
+
+###  http://www.smolang.org/oslodt#hasNiche
+oslodt:hasNiche rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf owl:topObjectProperty ;
+                rdfs:domain oslodt:Stage ;
+                rdfs:range oslodt:Niche .
+
+
+###  http://www.smolang.org/oslodt#hasStage
+oslodt:hasStage rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf owl:topObjectProperty ;
+                rdfs:domain oslodt:Species ;
+                rdfs:range oslodt:Stage .
+
+
+###  http://www.smolang.org/oslodt#requires
+oslodt:requires rdf:type owl:ObjectProperty ;
+                rdfs:domain oslodt:CoexistanceConstraint ;
+                rdfs:range oslodt:Stage .
+
+
+###  http://www.smolang.org/rv#composes
+rv:composes rdf:type owl:ObjectProperty ;
+            rdfs:subPropertyOf owl:topObjectProperty ;
+            rdfs:domain rv:ComposedConstraint ;
+            rdfs:range rv:Constraint .
+
+
+###  http://www.smolang.org/rv#constrains
+rv:constrains rdf:type owl:ObjectProperty ;
+              rdfs:subPropertyOf owl:topObjectProperty ;
+              rdf:type owl:FunctionalProperty ;
+              rdfs:domain rv:Constraint ;
+              rdfs:range saref:Property .
+
+
+###  http://www.smolang.org/rv#constraintOf
+rv:constraintOf rdf:type owl:ObjectProperty ;
+                owl:inverseOf rv:hasConstraint ;
+                rdf:type owl:FunctionalProperty ;
+                rdfs:domain rv:Constraint .
+
+
+###  http://www.smolang.org/rv#hasConstraint
+rv:hasConstraint rdf:type owl:ObjectProperty .
+
+
+###  http://www.smolang.org/rv#hasLocation
+rv:hasLocation rdf:type owl:ObjectProperty .
+
+
+###  http://www.smolang.org/rv#hasParameter
+rv:hasParameter rdf:type owl:ObjectProperty ;
+                rdfs:domain rv:MonitorTemplate .
+
+
+###  http://www.smolang.org/rv#hasType
+rv:hasType rdf:type owl:ObjectProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain rv:FormalParameter ;
+           rdfs:range rv:Datatype .
+
+
+###  http://www.smolang.org/rv#implementedBy
+rv:implementedBy rdf:type owl:ObjectProperty ;
+                 rdfs:subPropertyOf owl:topObjectProperty ;
+                 owl:inverseOf rv:implements ;
+                 rdf:type owl:FunctionalProperty ;
+                 rdfs:domain rv:AtomicConstraint ;
+                 rdfs:range rv:MonitorTemplate .
+
+
+###  http://www.smolang.org/rv#implements
+rv:implements rdf:type owl:ObjectProperty .
+
+
+###  http://www.smolang.org/rv#offersType
+rv:offersType rdf:type owl:ObjectProperty ;
+              rdfs:domain rv:StreamingService ;
+              rdfs:range rv:Datatype ;
+              rdfs:comment "This can be done better, the endpoint has a more complex description that we should use DCAT for" .
+
+
+###  http://www.smolang.org/rv#parameterName
+rv:parameterName rdf:type owl:ObjectProperty ,
+                          owl:FunctionalProperty ;
+                 rdfs:domain rv:FormalParameter .
+
+
+###  http://www.smolang.org/rv#x
+rv:x rdf:type owl:ObjectProperty ;
+     rdfs:subPropertyOf rv:constrains .
+
+
+###  https://saref.etsi.org/core/consistsOf
+saref:consistsOf rdf:type owl:ObjectProperty .
+
+
+###  https://saref.etsi.org/core/hasDeviceKind
+saref:hasDeviceKind rdf:type owl:ObjectProperty .
+
+
+###  https://saref.etsi.org/core/observes
+saref:observes rdf:type owl:ObjectProperty .
+
+
+###  https://saref.etsi.org/core/offers
+saref:offers rdf:type owl:ObjectProperty .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.smolang.org/rv#constant
+rv:constant rdf:type owl:DatatypeProperty .
+
+
+###  http://www.smolang.org/rv#exactValue
+rv:exactValue rdf:type owl:DatatypeProperty ;
+              rdfs:subPropertyOf rv:constant ;
+              rdf:type owl:FunctionalProperty ;
+              rdfs:domain rv:ExactConstraint .
+
+
+###  http://www.smolang.org/rv#functionName
+rv:functionName rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain rv:MonitorTemplate ;
+                rdfs:range xsd:string .
+
+
+###  http://www.smolang.org/rv#lowerValue
+rv:lowerValue rdf:type owl:DatatypeProperty ;
+              rdfs:subPropertyOf rv:constant ;
+              rdf:type owl:FunctionalProperty ;
+              rdfs:domain rv:IntervalConstraint .
+
+
+###  http://www.smolang.org/rv#upperValue
+rv:upperValue rdf:type owl:DatatypeProperty ;
+              rdfs:subPropertyOf rv:constant ;
+              rdf:type owl:FunctionalProperty ;
+              rdfs:domain rv:IntervalConstraint .
+
+
+###  http://www.smolang.org/rv#windowSize
+rv:windowSize rdf:type owl:DatatypeProperty ;
+              rdfs:subPropertyOf rv:constant .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.opengis.net/ont/geosparql#Geometry
+geo:Geometry rdf:type owl:Class .
+
+
+###  http://www.smolang.org/oslodt#CoexistanceConstraint
+oslodt:CoexistanceConstraint rdf:type owl:Class ;
+                             rdfs:subClassOf rv:Constraint .
+
+
+###  http://www.smolang.org/oslodt#Niche
+oslodt:Niche rdf:type owl:Class .
+
+
+###  http://www.smolang.org/oslodt#Species
+oslodt:Species rdf:type owl:Class .
+
+
+###  http://www.smolang.org/oslodt#Stage
+oslodt:Stage rdf:type owl:Class .
+
+
+###  http://www.smolang.org/qs#ConjunctiveConstraint
+qs:ConjunctiveConstraint rdf:type owl:Class ;
+                         rdfs:subClassOf rv:ComposedConstraint .
+
+
+###  http://www.smolang.org/qs#DisjunctiveConstraint
+qs:DisjunctiveConstraint rdf:type owl:Class ;
+                         rdfs:subClassOf rv:ComposedConstraint .
+
+
+###  http://www.smolang.org/qs#NegationConstraint
+qs:NegationConstraint rdf:type owl:Class ;
+                      rdfs:subClassOf rv:ComposedConstraint .
+
+
+###  http://www.smolang.org/rv#AtomicConstraint
+rv:AtomicConstraint rdf:type owl:Class ;
+                    rdfs:subClassOf rv:Constraint ;
+                    owl:disjointWith rv:ComposedConstraint .
+
+
+###  http://www.smolang.org/rv#ComposedConstraint
+rv:ComposedConstraint rdf:type owl:Class ;
+                      rdfs:subClassOf rv:Constraint .
+
+
+###  http://www.smolang.org/rv#ConstantParameter
+rv:ConstantParameter rdf:type owl:Class ;
+                     rdfs:subClassOf rv:FormalParameter .
+
+
+###  http://www.smolang.org/rv#Constraint
+rv:Constraint rdf:type owl:Class ;
+              rdfs:label "Constraint" .
+
+
+###  http://www.smolang.org/rv#Datatype
+rv:Datatype rdf:type owl:Class .
+
+
+###  http://www.smolang.org/rv#ExactConstraint
+rv:ExactConstraint rdf:type owl:Class ;
+                   rdfs:subClassOf rv:NumericalConstraint ;
+                   owl:disjointWith rv:IntervalConstraint .
+
+
+###  http://www.smolang.org/rv#FormalParameter
+rv:FormalParameter rdf:type owl:Class .
+
+
+###  http://www.smolang.org/rv#IntervalConstraint
+rv:IntervalConstraint rdf:type owl:Class ;
+                      rdfs:subClassOf rv:NumericalConstraint .
+
+
+###  http://www.smolang.org/rv#Measurable
+rv:Measurable rdf:type owl:Class ;
+              owl:equivalentClass saref:Property .
+
+
+###  http://www.smolang.org/rv#MonitorTemplate
+rv:MonitorTemplate rdf:type owl:Class .
+
+
+###  http://www.smolang.org/rv#NumericalConstraint
+rv:NumericalConstraint rdf:type owl:Class ;
+                       rdfs:subClassOf rv:AtomicConstraint .
+
+
+###  http://www.smolang.org/rv#PhysicalSensor
+rv:PhysicalSensor rdf:type owl:Class ;
+                  rdfs:subClassOf saref:Device .
+
+
+###  http://www.smolang.org/rv#StreamParameter
+rv:StreamParameter rdf:type owl:Class ;
+                   rdfs:subClassOf rv:FormalParameter .
+
+
+###  http://www.smolang.org/rv#StreamingService
+rv:StreamingService rdf:type owl:Class ;
+                    rdfs:subClassOf <http://www.w3.org/ns/dcat#DataService> ,
+                                    saref:Service .
+
+
+###  http://www.smolang.org/rv#TeSSLaTemplate
+rv:TeSSLaTemplate rdf:type owl:Class ;
+                  rdfs:subClassOf rv:MonitorTemplate .
+
+
+###  http://www.smolang.org/rv#TeSSLaType
+rv:TeSSLaType rdf:type owl:Class ;
+              rdfs:subClassOf rv:Datatype .
+
+
+###  http://www.smolang.org/rv#VirtualSensor
+rv:VirtualSensor rdf:type owl:Class ;
+                 rdfs:subClassOf saref:Device .
+
+
+###  https://saref.etsi.org/core/Device
+saref:Device rdf:type owl:Class .
+
+
+###  https://saref.etsi.org/core/Property
+saref:Property rdf:type owl:Class .
+
+
+###  https://saref.etsi.org/core/Service
+saref:Service rdf:type owl:Class .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://localhost:8001/api/retrieve/?lat=59.2&lon=10.34
+<http://localhost:8001/api/retrieve/?lat=59.2&lon=10.34> rdf:type owl:NamedIndividual .
+
+
+###  http://localhost:8001/api/retrieve/?lat=59.482598&lon=10.551171
+<http://localhost:8001/api/retrieve/?lat=59.482598&lon=10.551171> rdf:type owl:NamedIndividual .
+
+
+###  http://www.smolang.org/oslodt#Salinity
+oslodt:Salinity rdf:type owl:NamedIndividual ,
+                         saref:Property .
+
+
+###  http://www.smolang.org/oslodt#Temperature
+oslodt:Temperature rdf:type owl:NamedIndividual ,
+                            saref:Property .
+
+
+###  http://www.smolang.org/oslodt#Thriving
+oslodt:Thriving rdf:type owl:NamedIndividual ,
+                         saref:Property .
+
+
+###  http://www.smolang.org/oslodt#adultCod
+oslodt:adultCod rdf:type owl:NamedIndividual ,
+                         oslodt:Stage ;
+                oslodt:hasNiche oslodt:adultCodNiche .
+
+
+###  http://www.smolang.org/oslodt#adultCodNiche
+oslodt:adultCodNiche rdf:type owl:NamedIndividual ,
+                              oslodt:Niche .
+
+
+###  http://www.smolang.org/oslodt#algae
+oslodt:algae rdf:type owl:NamedIndividual ,
+                      oslodt:Species ;
+             oslodt:hasStage oslodt:algaeStage .
+
+
+###  http://www.smolang.org/oslodt#algaeNiche
+oslodt:algaeNiche rdf:type owl:NamedIndividual ,
+                           oslodt:Niche .
+
+
+###  http://www.smolang.org/oslodt#algaePrefersConstraint
+oslodt:algaePrefersConstraint rdf:type owl:NamedIndividual ,
+                                       qs:ConjunctiveConstraint ;
+                              rv:composes oslodt:algaeSalinityConstraint ,
+                                          oslodt:algaeTemperatureConstraint ;
+                              rv:constrains oslodt:Thriving ;
+                              rv:constraintOf oslodt:algaeNiche .
+
+
+###  http://www.smolang.org/oslodt#algaeSalinityConstraint
+oslodt:algaeSalinityConstraint rdf:type owl:NamedIndividual ,
+                                        rv:ExactConstraint ;
+                               rv:constraintOf oslodt:algaeNiche ;
+                               rv:implementedBy rv:exactConstraintTemplate ;
+                               rv:x oslodt:Salinity ;
+                               rv:exactValue "30.0"^^xsd:double .
+
+
+###  http://www.smolang.org/oslodt#algaeStage
+oslodt:algaeStage rdf:type owl:NamedIndividual ,
+                           oslodt:Stage ;
+                  oslodt:hasNiche oslodt:algaeNiche .
+
+
+###  http://www.smolang.org/oslodt#algaeTemperatureConstraint
+oslodt:algaeTemperatureConstraint rdf:type owl:NamedIndividual ,
+                                           rv:IntervalConstraint ;
+                                  rv:constraintOf oslodt:algaeNiche ;
+                                  rv:implementedBy rv:intervalConstraintTemplate ;
+                                  rv:x oslodt:Temperature ;
+                                  rv:lowerValue "15.0"^^xsd:double ;
+                                  rv:upperValue "20.0"^^xsd:double .
+
+
+###  http://www.smolang.org/oslodt#cod
+oslodt:cod rdf:type owl:NamedIndividual ,
+                    oslodt:Species ;
+           oslodt:hasStage oslodt:adultCod .
+
+
+###  http://www.smolang.org/oslodt#codDayAvgTempConstraint
+oslodt:codDayAvgTempConstraint rdf:type owl:NamedIndividual ,
+                                        rv:IntervalConstraint ;
+                               rv:constraintOf oslodt:adultCodNiche ;
+                               rv:implementedBy rv:avgInRangeTemplate ;
+                               rv:x oslodt:Temperature ;
+                               rv:lowerValue "10.5"^^xsd:double ;
+                               rv:upperValue "20.1"^^xsd:double ;
+                               rv:windowSize 24 .
+
+
+###  http://www.smolang.org/oslodt#codEatsConstraint
+oslodt:codEatsConstraint rdf:type owl:NamedIndividual ,
+                                  qs:DisjunctiveConstraint ;
+                         rv:composes oslodt:codEatsCrabConstraint ;
+                         rv:constraintOf oslodt:adultCodNiche .
+
+
+###  http://www.smolang.org/oslodt#codEatsCrabConstraint
+oslodt:codEatsCrabConstraint rdf:type owl:NamedIndividual ,
+                                      oslodt:CoexistanceConstraint ;
+                             oslodt:requires oslodt:youngCrab ;
+                             rv:constraintOf oslodt:adultCodNiche .
+
+
+###  http://www.smolang.org/oslodt#codMonthAvgTempConstraint
+oslodt:codMonthAvgTempConstraint rdf:type owl:NamedIndividual ,
+                                          rv:IntervalConstraint ;
+                                 rv:constraintOf oslodt:adultCodNiche ;
+                                 rv:implementedBy rv:avgInRangeTemplate ;
+                                 rv:x oslodt:Temperature ;
+                                 rv:lowerValue "10.5"^^xsd:double ;
+                                 rv:upperValue "20.1"^^xsd:double ;
+                                 rv:windowSize 720 .
+
+
+###  http://www.smolang.org/oslodt#codPrefersConstraint
+oslodt:codPrefersConstraint rdf:type owl:NamedIndividual ,
+                                     qs:ConjunctiveConstraint ;
+                            rv:composes oslodt:codEatsConstraint ,
+                                        oslodt:codSalinityConstraint ,
+                                        oslodt:codTemperatureConstraint ;
+                            rv:constrains oslodt:Thriving ;
+                            rv:constraintOf oslodt:adultCodNiche .
+
+
+###  http://www.smolang.org/oslodt#codSalinityConstraint
+oslodt:codSalinityConstraint rdf:type owl:NamedIndividual ,
+                                      rv:ExactConstraint ;
+                             rv:constraintOf oslodt:adultCodNiche ;
+                             rv:implementedBy rv:exactConstraintTemplate ;
+                             rv:x oslodt:Salinity ;
+                             rv:exactValue "25.6"^^xsd:double .
+
+
+###  http://www.smolang.org/oslodt#codTemperatureConstraint
+oslodt:codTemperatureConstraint rdf:type owl:NamedIndividual ,
+                                         rv:IntervalConstraint ;
+                                rv:constraintOf oslodt:adultCodNiche ;
+                                rv:implementedBy rv:intervalConstraintTemplate ;
+                                rv:x oslodt:Temperature ;
+                                rv:lowerValue "16.1"^^xsd:double ;
+                                rv:upperValue "17.2"^^xsd:double .
+
+
+###  http://www.smolang.org/oslodt#codYearAvgTempConstraint
+oslodt:codYearAvgTempConstraint rdf:type owl:NamedIndividual ,
+                                         rv:IntervalConstraint ;
+                                rv:constraintOf oslodt:adultCodNiche ;
+                                rv:implementedBy rv:avgInRangeTemplate ;
+                                rv:x oslodt:Temperature ;
+                                rv:lowerValue "10.5"^^xsd:double ;
+                                rv:upperValue "20.1"^^xsd:double ;
+                                rv:windowSize 8760 .
+
+
+###  http://www.smolang.org/oslodt#crab
+oslodt:crab rdf:type owl:NamedIndividual ,
+                     oslodt:Species ;
+            oslodt:hasStage oslodt:youngCrab .
+
+
+###  http://www.smolang.org/oslodt#crabPrefersConstraint
+oslodt:crabPrefersConstraint rdf:type owl:NamedIndividual ,
+                                      qs:ConjunctiveConstraint ;
+                             rv:composes oslodt:crabSalinityConstraint ;
+                             rv:constrains oslodt:Thriving ;
+                             rv:constraintOf oslodt:youngCrabNiche .
+
+
+###  http://www.smolang.org/oslodt#crabSalinityConstraint
+oslodt:crabSalinityConstraint rdf:type owl:NamedIndividual ,
+                                       rv:ExactConstraint ;
+                              rv:constraintOf oslodt:youngCrabNiche ;
+                              rv:implementedBy rv:exactConstraintTemplate ;
+                              rv:x oslodt:Salinity ;
+                              rv:exactValue "26.1"^^xsd:double .
+
+
+###  http://www.smolang.org/oslodt#location1
+oslodt:location1 rdf:type owl:NamedIndividual ,
+                          geo:Geometry .
+
+
+###  http://www.smolang.org/oslodt#location2
+oslodt:location2 rdf:type owl:NamedIndividual ,
+                          geo:Geometry .
+
+
+###  http://www.smolang.org/oslodt#youngCrab
+oslodt:youngCrab rdf:type owl:NamedIndividual ,
+                          oslodt:Stage ;
+                 oslodt:hasNiche oslodt:youngCrabNiche .
+
+
+###  http://www.smolang.org/oslodt#youngCrabNiche
+oslodt:youngCrabNiche rdf:type owl:NamedIndividual ,
+                               oslodt:Niche .
+
+
+###  http://www.smolang.org/rv#Float
+rv:Float rdf:type owl:NamedIndividual ,
+                  rv:TeSSLaType .
+
+
+###  http://www.smolang.org/rv#Int
+rv:Int rdf:type owl:NamedIndividual ,
+                rv:TeSSLaType .
+
+
+###  http://www.smolang.org/rv#PhysicalSensor
+rv:PhysicalSensor rdf:type owl:NamedIndividual ;
+                  saref:hasDeviceKind saref:Sensor .
+
+
+###  http://www.smolang.org/rv#VirtualSensor
+rv:VirtualSensor rdf:type owl:NamedIndividual ;
+                 saref:hasDeviceKind saref:Sensor .
+
+
+###  http://www.smolang.org/rv#avgInRangeTemplate
+rv:avgInRangeTemplate rdf:type owl:NamedIndividual ,
+                               rv:TeSSLaTemplate ;
+                      rv:hasParameter rv:maxParameter ,
+                                      rv:minParameter ,
+                                      rv:windowSizeParameter ,
+                                      rv:xStreamParameter ;
+                      rv:functionName "avgInRange" .
+
+
+###  http://www.smolang.org/rv#exactConstraintConstantParameter
+rv:exactConstraintConstantParameter rdf:type owl:NamedIndividual ,
+                                             rv:ConstantParameter ;
+                                    rv:hasType rv:Float ;
+                                    rv:parameterName rv:exactValue .
+
+
+###  http://www.smolang.org/rv#exactConstraintTemplate
+rv:exactConstraintTemplate rdf:type owl:NamedIndividual ,
+                                    rv:TeSSLaTemplate ;
+                           rv:hasParameter rv:exactConstraintConstantParameter ,
+                                           rv:xStreamParameter ;
+                           rv:functionName "equalf" .
+
+
+###  http://www.smolang.org/rv#exactValue
+rv:exactValue rdf:type owl:NamedIndividual .
+
+
+###  http://www.smolang.org/rv#intervalConstraintTemplate
+rv:intervalConstraintTemplate rdf:type owl:NamedIndividual ,
+                                       rv:TeSSLaTemplate ;
+                              rv:hasParameter rv:maxParameter ,
+                                              rv:minParameter ,
+                                              rv:xStreamParameter ;
+                              rv:functionName "inInterval" .
+
+
+###  http://www.smolang.org/rv#lowerValue
+rv:lowerValue rdf:type owl:NamedIndividual .
+
+
+###  http://www.smolang.org/rv#maxParameter
+rv:maxParameter rdf:type owl:NamedIndividual ,
+                         rv:ConstantParameter ;
+                rv:hasType rv:Float ;
+                rv:parameterName rv:upperValue .
+
+
+###  http://www.smolang.org/rv#minParameter
+rv:minParameter rdf:type owl:NamedIndividual ,
+                         rv:ConstantParameter ;
+                rv:hasType rv:Float ;
+                rv:parameterName rv:lowerValue .
+
+
+###  http://www.smolang.org/rv#sensor1
+rv:sensor1 rdf:type owl:NamedIndividual ,
+                    rv:PhysicalSensor ;
+           geo:hasGeometry oslodt:location1 ;
+           rv:hasLocation oslodt:location1 ;
+           saref:observes oslodt:Temperature ;
+           saref:offers rv:service1 .
+
+
+###  http://www.smolang.org/rv#sensor2
+rv:sensor2 rdf:type owl:NamedIndividual ,
+                    rv:PhysicalSensor ;
+           saref:observes oslodt:Temperature ;
+           saref:offers rv:service2 .
+
+
+###  http://www.smolang.org/rv#sensor3
+rv:sensor3 rdf:type owl:NamedIndividual ,
+                    rv:PhysicalSensor ;
+           saref:observes oslodt:Salinity ;
+           saref:offers rv:service3 .
+
+
+###  http://www.smolang.org/rv#sensor4
+rv:sensor4 rdf:type owl:NamedIndividual ,
+                    rv:VirtualSensor ;
+           geo:hasGeometry oslodt:location1 ;
+           rv:hasLocation oslodt:location1 ;
+           saref:observes oslodt:Salinity ;
+           saref:offers rv:service4 .
+
+
+###  http://www.smolang.org/rv#service1
+rv:service1 rdf:type owl:NamedIndividual ,
+                     rv:StreamingService ;
+            rv:offersType xsd:double ;
+            <http://www.w3.org/ns/dcat#endpointURL> <http://localhost:8001/api/retrieve/?lat=59.482598&lon=10.551171> .
+
+
+###  http://www.smolang.org/rv#service2
+rv:service2 rdf:type owl:NamedIndividual ,
+                     rv:StreamingService ;
+            rv:offersType xsd:double ;
+            <http://www.w3.org/ns/dcat#endpointURL> <http://localhost:8001/api/retrieve/?lat=59.2&lon=10.34> .
+
+
+###  http://www.smolang.org/rv#service3
+rv:service3 rdf:type owl:NamedIndividual ,
+                     rv:StreamingService ;
+            rv:offersType xsd:double ;
+            <http://www.w3.org/ns/dcat#endpointURL> <http://localhost:8001/api/retrieve/?lat=59.2&lon=10.34> .
+
+
+###  http://www.smolang.org/rv#service4
+rv:service4 rdf:type owl:NamedIndividual ,
+                     rv:StreamingService ;
+            rv:offersType xsd:float ;
+            <http://www.w3.org/ns/dcat#endpointURL> <http://localhost:8001/api/retrieve/?lat=59.482598&lon=10.551171> .
+
+
+###  http://www.smolang.org/rv#system2
+rv:system2 rdf:type owl:NamedIndividual ,
+                    saref:Device ;
+           geo:hasGeometry oslodt:location2 ;
+           saref:consistsOf rv:sensor2 ,
+                            rv:sensor3 .
+
+
+###  http://www.smolang.org/rv#upperValue
+rv:upperValue rdf:type owl:NamedIndividual .
+
+
+###  http://www.smolang.org/rv#windowSize
+rv:windowSize rdf:type owl:NamedIndividual .
+
+
+###  http://www.smolang.org/rv#windowSizeParameter
+rv:windowSizeParameter rdf:type owl:NamedIndividual ,
+                                rv:ConstantParameter ;
+                       rv:hasType rv:Int ;
+                       rv:parameterName rv:windowSize .
+
+
+###  http://www.smolang.org/rv#x
+rv:x rdf:type owl:NamedIndividual .
+
+
+###  http://www.smolang.org/rv#xStreamParameter
+rv:xStreamParameter rdf:type owl:NamedIndividual ,
+                             rv:StreamParameter ;
+                    rv:hasType rv:Float ;
+                    rv:parameterName rv:x .
+
+
+###  http://www.w3.org/2001/XMLSchema#double
+xsd:double rdf:type owl:NamedIndividual ,
+                    rv:Datatype .
+
+
+###  http://www.w3.org/2001/XMLSchema#float
+xsd:float rdf:type owl:NamedIndividual ,
+                   rv:Datatype .
+
+
+###  https://saref.etsi.org/core/Sensor
+saref:Sensor rdf:type owl:NamedIndividual .
+
+
+###  Generated by the OWL API (version 4.5.26.2023-07-17T20:34:13Z) https://github.com/owlcs/owlapi
